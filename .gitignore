@@ -1,0 +1,9 @@
+# personal data — your menus, orders and sync state
+data/state.json
+data/state.prev.json
+data/*.tmp
+# private repo checkout (Andr1yK-org/gudfood-mcp)
+mcp/
+node_modules/
+.DS_Store
+.claude/settings.local.json

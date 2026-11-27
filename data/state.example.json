@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "active": "fav-example",
+  "plans": [
+    {
+      "id": "fav-example",
+      "name": "Вівторок",
+      "kind": "favorite",
+      "days": ["ВТ"],
+      "date": null,
+      "items": [{ "pid": 5984, "qty": 1, "name": "Вінегрет з квасолею 200 гр" }],
+      "gudfood": null
+    }
+  ]
+}

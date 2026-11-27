@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GudFood · Меню</title>
+<style>
+:root{
+  --bg:#f6f2ec; --surface:#fff; --surface-2:#efe8df; --text:#2a2119; --muted:#7c6f62; --line:#e5dbcf;
+  --accent:#e0562a; --accent-ink:#fff; --accent-soft:#fde5da; --ink:#2a2119; --ink-text:#fff;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 6px 18px rgba(60,40,20,.07);
+  --stick-h:150px; --ok:#2f9e5b; --warn:#e0a020;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16120e; --surface:#211b16; --surface-2:#2b241d; --text:#f2ebe3; --muted:#a6988a; --line:#3a3027;
+    --accent:#ff7a4a; --accent-ink:#1a0f09; --accent-soft:#3b2318; --ink:#f2ebe3; --ink-text:#16120e;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3); --ok:#3fb56e; --warn:#e8b33a;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:var(--stick-h)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- sticky header ---------- */
+.sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 20px}
+.top{display:flex;gap:16px;align-items:center;padding-top:12px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font-size:20px}
+.brand b{display:block;font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.search{flex:1;position:relative;max-width:560px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 14px 0 38px;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;display:flex;gap:6px;align-items:center;transition:background .15s,border-color .15s}
+.cat:hover{border-color:var(--muted)}
+.cat .n{font-size:12px;color:var(--muted)}
+.cat.on{background:var(--ink);color:var(--ink-text);border-color:var(--ink)}
+.cat.on .n{color:inherit;opacity:.65}
+.subbar{display:flex;gap:10px;align-items:center;padding-bottom:10px;min-height:44px}
+.subs{display:flex;gap:6px;flex-wrap:wrap;min-width:0;scrollbar-width:none}
+.subs::-webkit-scrollbar{display:none}
+.sub{flex:none;border:1px solid transparent;background:var(--surface-2);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.sub .n{color:var(--muted);font-size:11.5px;margin-left:3px}
+.sub.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.sp{flex:1}
+.cnt{color:var(--muted);font-size:13px;white-space:nowrap}
+.sel{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px;font-size:13.5px;flex:none}
+.sel.active{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;max-width:1560px;margin:0 auto;padding:18px 20px 48px}
+.sec{margin-bottom:30px}
+.sec-h{font-size:22px;margin:4px 0 14px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.sec-h span{font-size:14px;color:var(--muted);font-weight:500}
+.sub-h{font-size:16px;margin:18px 0 10px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:baseline}
+.sub-h span{font-size:12.5px;font-weight:500}
+.note{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .15s}
+.card.in{outline-color:var(--accent)}
+.ph{aspect-ratio:4/3;background:var(--surface-2);position:relative;cursor:zoom-in;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.card:hover .ph img{transform:scale(1.04)}
+.ph.noimg{cursor:default}
+.ph.noimg img{display:none}
+.ph.noimg::after{content:"🍽";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;opacity:.35}
+.badge{position:absolute;top:10px;left:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.title{font-size:15px;font-weight:650;line-height:1.3;margin:0}
+.meta{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;line-height:1.25;transition:background .12s,border-color .12s}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip.has::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.price{font-size:19px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:8px 15px;font-weight:650;white-space:nowrap;transition:transform .1s,filter .15s}
+.add:hover{filter:brightness(1.06)}
+.add:active{transform:scale(.96)}
+.step{display:inline-flex;align-items:center;background:var(--accent-soft);border-radius:999px;color:var(--accent)}
+.step button{width:34px;height:34px;border:0;background:transparent;color:inherit;font-size:19px;line-height:1;border-radius:50%;display:grid;place-items:center}
+.step button:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.step span{min-width:20px;text-align:center;font-weight:750}
+.step.sm button{width:28px;height:28px;font-size:16px}
+.step.sm span{min-width:16px;font-size:13.5px}
+
+/* ---------- cart ---------- */
+.cart{position:sticky;top:calc(var(--stick-h) + 18px);align-self:start;height:calc(100vh - var(--stick-h) - 36px);background:var(--surface);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.cart-h{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.cart-h h2{margin:0;font-size:18px;flex:1}
+.link{background:none;border:0;color:var(--muted);font-size:13px;padding:4px 6px;border-radius:8px}
+.link:hover{color:var(--accent)}
+.x{display:none;background:var(--surface-2);border:0;width:32px;height:32px;border-radius:50%;font-size:15px}
+.cart-list{flex:1;overflow-y:auto;padding:6px 10px 10px}
+.cl-cat{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;margin:12px 8px 4px}
+.li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:12px}
+.li:hover{background:var(--surface-2)}
+.li-img{width:46px;height:46px;border-radius:10px;background:var(--surface-2);overflow:hidden}
+.li-img img{width:100%;height:100%;object-fit:cover;display:block}
+.li-img.noimg img{display:none}
+.li-n{font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.li-s{font-size:12px;color:var(--muted);margin-top:2px}
+.li-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.li-r b{font-size:14px;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:48px 24px;font-size:14px}
+.empty .big{font-size:40px;margin-bottom:10px}
+.cart-f{border-top:1px solid var(--line);padding:12px 18px 16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted)}
+.row b{color:var(--text);font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+.total span{font-size:15px;font-weight:600}
+.total b{font-size:28px;letter-spacing:-.02em}
+.wide{width:100%;padding:11px}
+.btns{display:flex;gap:8px}
+.ghost{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 16px;font-weight:600}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.12);color:var(--accent)}}
+#cSum,#bbSum{display:inline-block;transform-origin:right center}
+
+/* ---------- footer, lightbox, toast ---------- */
+.foot-note{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.foot-note button{background:none;border:0;color:var(--accent);padding:0;font-size:12.5px;text-decoration:underline}
+.nores{text-align:center;color:var(--muted);padding:60px 20px}
+.nores .big{font-size:44px}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(10,7,5,.82);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.lb figure{margin:0;max-width:min(920px,100%);display:flex;flex-direction:column;gap:12px}
+.lb img{max-width:100%;max-height:78vh;border-radius:16px;object-fit:contain;background:#000}
+.lb figcaption{color:#fff;display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.lb figcaption b{font-size:18px}
+.lb figcaption span{opacity:.8}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--ink-text);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:70}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+
+/* ---------- plans panel ---------- */
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 6px}
+.ptab{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 10px;text-align:left;display:flex;flex-direction:column;line-height:1.2;min-width:0;max-width:100%}
+.ptab:hover{border-color:var(--muted)}
+.ptab b{font-size:13.5px;font-weight:650;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptab small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ptab.on{background:var(--ink);color:var(--ink-text);border-color:var(--ink)}
+.ptab.on small{color:inherit;opacity:.75}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--muted)}
+.dot.synced{background:var(--ok)}
+.dot.dirty{background:var(--warn)}
+.dot.new{background:transparent;border:1.5px solid var(--muted);width:8px;height:8px}
+.dot.locked{background:var(--muted)}
+.pnew{display:flex;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.pnew button{flex:1;border:1px dashed var(--line);background:transparent;border-radius:10px;padding:6px 8px;color:var(--muted);font-size:13px}
+.pnew button:hover{border-color:var(--accent);color:var(--accent)}
+.pset{padding:10px 18px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pset-h{display:flex;align-items:center;gap:4px}
+.pset-h b{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pset label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.days{display:flex;gap:4px}
+.day{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.day.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.day.we{opacity:.6}
+.pdate{width:100%;height:36px}
+.status{font-size:13px;line-height:1.35;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.status.synced{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.status.dirty,.status.warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.status.locked{background:var(--surface-2);color:var(--muted)}
+.status q{font-weight:650;quotes:"«" "»"}
+.hint{font-size:12px;color:var(--muted)}
+.pacts{display:flex;flex-wrap:wrap;gap:2px 6px;margin-left:-6px}
+.li.gone .li-n{color:var(--muted);text-decoration:line-through}
+.conn{position:fixed;left:16px;bottom:16px;z-index:70;background:#c0392b;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;box-shadow:var(--shadow)}
+.boot{padding:80px 20px;text-align:center;color:var(--muted)}
+.scrollarea{flex:1;overflow-y:auto;min-height:0}
+.scrollarea .cart-list{flex:none;overflow:visible}
+:root{color-scheme:light dark}
+</style>
+</head>
+<body>
+
+<div class="sticky" id="sticky">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">🍽</div><div><b>GudFood</b><small>вибране й замовлення</small></div></div>
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Пошук: борщ, лосось, гречка…  ( / )" autocomplete="off">
+      </label>
+    </header>
+    <nav class="cats" id="cats"></nav>
+    <div class="subbar">
+      <div class="subs" id="subs"></div>
+      <select id="garn" class="sel" title="Показати страви з цим гарніром" hidden></select>
+      <div class="sp"></div>
+      <span class="cnt" id="cnt"></span>
+      <select id="sort" class="sel" title="Сортування">
+        <option value="name">За назвою</option>
+        <option value="price-asc">Дешевші спочатку</option>
+        <option value="price-desc">Дорожчі спочатку</option>
+        <option value="kcal-asc">Менше ккал</option>
+        <option value="kcal-desc">Більше ккал</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <main id="main"><div class="boot">Завантажую меню…</div></main>
+  <aside class="cart" id="cart" aria-label="Мої меню">
+    <div class="cart-h"><h2>Мої меню</h2></div>
+    <div class="scrollarea">
+    <div class="ptabs" id="ptabs"></div>
+    <div class="pnew">
+      <button data-act="p-new-fav" title="Меню, яке GudFood автоматично замовляє у вибрані дні тижня">⭐ + Вибране</button>
+      <button data-act="p-new-order" title="Разове замовлення на конкретну дату">🛒 + Замовлення</button>
+    </div>
+    <div class="pset" id="pset"></div>
+    <div class="cart-list" id="cartList"></div>
+    </div>
+    <div class="cart-f">
+      <div class="row"><span>Страв</span><b id="cCount">0</b></div>
+      <div class="row"><span>Калорійність</span><b id="cKcal">0 ккал</b></div>
+      <div class="total"><span id="cTotalLabel">Разом</span><b id="cSum">0 ₴</b></div>
+      <div class="btns">
+        <button class="add wide" id="copy">Скопіювати меню</button>
+        <button class="ghost" id="copyAll" title="Скопіювати всі меню одним текстом">Усі</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="lb" id="lb" hidden></div>
+<div class="toast" id="toast"></div>
+<div class="conn" id="conn" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= довідники ================= */
+const MAIN = 'Основна страва';
+const NO_GARN = 'Без гарніру';
+const CAT_META = {
+  'Салати':         {icon:'🥗', order:1},
+  'Супи':           {icon:'🍲', order:2},
+  'Основна страва': {icon:'🍛', order:3, label:'Основні страви'},
+  'Гарнір':         {icon:'🍚', order:4, label:'Гарніри'},
+  'Сендвічі':       {icon:'🥪', order:5},
+  'Десерти':        {icon:'🍰', order:6},
+};
+const catOrder = c => (CAT_META[c] && CAT_META[c].order) || 50;
+const catLabel = c => (CAT_META[c] && CAT_META[c].label) || c;
+const catIcon  = c => (CAT_META[c] && CAT_META[c].icon) || '🍽';
+
+// хвіст назви "… з <гарнір>" → назва гарніру (довші шаблони першими)
+const GARN = [
+  ['Гречка з грибами',      'гречкою з грибами'],
+  ['Рис з овочами',         'рисом (?:з|та) овочами'],
+  ['Томатний булгур',       'томатним булгуром'],
+  ['Ізраїльський кус-кус',  'ізра[їі]льським ку[сc][- ]?ку[сc]ом'],
+  ['Картопля по-селянськи', '(?:запеченою )?картоплею по[- ]селянськ[иі]'],
+  ['Пюре',                  '(?:картопляним )?пюре'],
+  ['Гречка',                'гречкою'],
+  ['Рис',                   'рисом'],
+  ['Кус-кус',               'ку[сc][- ]?ку[сc]ом'],
+  ['Булгур',                'булгуром'],
+  ['Спагеті',               'спагет+і'],
+  ['Кіноа',                 'кіноа'],
+  ['Овочі',                 'овочами'],
+];
+const GARN_ORDER = ['Гречка','Гречка з грибами','Рис','Рис з овочами','Пюре','Картопля по-селянськи','Кус-кус',
+  'Ізраїльський кус-кус','Булгур','Томатний булгур','Спагеті','Кіноа','Овочі',NO_GARN];
+const GARN_RE = new RegExp('^(.+?)\\s+(?:з|зі|із|та|і|й)\\s+(' + GARN.map(g => g[1]).join('|') + ')$', 'iu');
+const GARN_TEST = GARN.map(([l, p]) => [l, new RegExp('^(?:' + p + ')$', 'iu')]);
+// різні написання тієї ж страви
+const ALIAS = {'лосось по королівськи запечений': 'лосось по королівськи'};
+
+// підтипи основних страв: порядок показу
+const SUBS = [
+  ['chicken','Курка','🍗'], ['turkey','Індичка','🦃'], ['fish','Риба','🐟'], ['pork','Свинина й м\'ясо','🥓'],
+  ['beef','Яловичина','🥩'], ['pasta','Паста й локшина','🍝'], ['bowl','Боули й овочі','🥙'],
+  ['pancake','Млинці й пельмені','🥞'], ['other','Інше','🍽'],
+];
+// правила класифікації: порядок пріоритету
+const SUB_RULES = [
+  ['pasta',   /паст|спагет|пенне|локшин|карбонар/],
+  ['bowl',    /боул|хумус|фалафел|брок+ол|гречка з овоч|бігус|смажений рис/],
+  ['fish',    /риб|скумбр|лосос|тілап|макрел|тунц|оселед/],
+  ['turkey',  /індич|індик/],
+  ['chicken', /кур|крильц|гоміл/],
+  ['pancake', /млинц|пельмен/],
+  ['beef',    /яловичин|біфштекс|бургер/],
+  ['pork',    /свин|бекон|м'яс/],
+];
+
+/* ================= утиліти ================= */
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat('uk-UA');
+const money = n => nf.format(Math.round(n)) + ' ₴';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : '';
+const norm = s => String(s).toLowerCase().replace(/[’'`ʼ]/g, "'").replace(/ё/g, 'е');
+function plural(n, forms){ const a = Math.abs(n) % 100, b = a % 10;
+  return forms[(a > 10 && a < 20) ? 2 : b === 1 ? 0 : (b >= 2 && b <= 4) ? 1 : 2]; }
+const LS = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+};
+
+function splitWeight(name){
+  const n = name.replace(/^[.\s]+/, '');
+  const m = n.match(/[\s,]*(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(гр|г|мл|кг)\.?\s*$/iu);
+  if (!m) return {title: n.replace(/[.,\s]+$/, ''), weight: ''};
+  const unit = /мл/i.test(m[2]) ? 'мл' : /кг/i.test(m[2]) ? 'кг' : 'г';
+  return {title: n.slice(0, m.index).replace(/[.,\s]+$/, ''), weight: m[1].replace(/\s/g, '') + ' ' + unit};
+}
+function normKey(s){
+  let k = norm(s).replace(/["«»“”]/g, '').replace(/[-‐–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  k = k.replace(/(^|\s)із(?=\s)/g, '$1з');
+  return ALIAS[k] || k;
+}
+function classify(title){
+  const t = norm(title);
+  for (const [key, re] of SUB_RULES) if (re.test(t)) return key;
+  return 'other';
+}
+
+/* ================= побудова даних ================= */
+function build(list){
+  const map = new Map(), byId = new Map();
+  list.forEach((d, idx) => {
+    if (!d || typeof d.name !== 'string') return;
+    const raw = d.name.replace(/\s+/g, ' ').trim();
+    const {title, weight} = splitWeight(raw);
+    let base = title, label = NO_GARN;
+    const m = title.match(GARN_RE);
+    if (m){ const hit = GARN_TEST.find(([, re]) => re.test(m[2])); if (hit){ base = m[1].trim(); label = hit[0]; } }
+    const cat = String(d.category || 'Інше').trim();
+    const key = cat + '|' + normKey(base);
+    let g = map.get(key);
+    if (!g){ g = {gid: 'g' + map.size, category: cat, variants: []}; map.set(key, g); }
+    const id = String(d.id != null ? d.id : 'i' + idx);
+    const kcal = (d.kcal == null || d.kcal === '' || isNaN(+d.kcal)) ? null : +d.kcal;
+    const v = {id, raw, title, base, label, weight, price: +d.price || 0, kcal,
+      image: safeUrl(d.image), thumb: safeUrl(d.image_thumb) || safeUrl(d.image), group: g};
+    g.variants.push(v); byId.set(id, v);
+  });
+  const groups = [...map.values()];
+  for (const g of groups){
+    const vs = g.variants;
+    g.single = vs.length === 1;
+    if (g.single) g.title = vs[0].title;
+    else {
+      g.title = (vs.find(v => v.label !== NO_GARN) || vs[0]).base;
+      vs.sort((a, b) => GARN_ORDER.indexOf(a.label) - GARN_ORDER.indexOf(b.label) || parseFloat(a.weight || 0) - parseFloat(b.weight || 0));
+    }
+    g.hasGarn = vs.some(v => v.label !== NO_GARN);
+    const cnt = {};
+    vs.forEach(v => cnt[v.label] = (cnt[v.label] || 0) + 1);
+    vs.forEach(v => v.chip = !g.hasGarn ? (v.weight || v.title)
+      : (cnt[v.label] > 1 && v.weight) ? v.label + ' · ' + v.weight : v.label);
+    g.sub = g.category === MAIN ? classify(g.title) : null;
+    g.hay = norm(g.title + ' ' + vs.map(v => v.title + ' ' + v.label).join(' '));
+  }
+  return {groups, byId};
+}
+
+/* ================= стан ================= */
+let GROUPS = [], BY_ID = new Map(), GBY = new Map(), CATS = [];
+const state = {cat: 'all', sub: 'all', garn: '', q: '', sort: 'name', sel: {}};
+let dishesUpdatedAt = null;
+
+/* ---------- дати й дедлайн (Київ) ---------- */
+// Замовлення на завтра можна зробити сьогодні до 07:00 включно; з 07:01 — лише на післязавтра і далі.
+// Доставка пн–пт.
+const WEEKDAYS = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'НД'];
+const CUTOFF_MIN = 7 * 60;
+const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const DOW = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+function kyivNow(){
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
+    .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+  return {date: `${p.year}-${p.month}-${p.day}`, minutes: +p.hour * 60 + +p.minute};
+}
+const utc = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (iso, n) => new Date(utc(iso) + n * 864e5).toISOString().slice(0, 10);
+const dayDiff = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+const dow = iso => new Date(utc(iso)).getUTCDay();
+const isWorkday = iso => { const w = dow(iso); return w >= 1 && w <= 5; };
+function canOrderFor(iso){
+  if (!iso || !isWorkday(iso)) return false;
+  const n = kyivNow(), d = dayDiff(n.date, iso);
+  return d >= 2 || (d === 1 && n.minutes <= CUTOFF_MIN);
+}
+function dateLabel(iso){ const [, m, d] = iso.split('-').map(Number); return `${DOW[dow(iso)]}, ${d} ${MONTHS[m - 1]}`; }
+function orderDates(extra){
+  const today = kyivNow().date, out = [];
+  for (let i = 1; i <= 21; i++){ const iso = addDays(today, i); if (isWorkday(iso)) out.push(iso); }
+  if (extra && !out.includes(extra)) out.unshift(extra);
+  return out;
+}
+const firstOrderDate = () => orderDates().find(canOrderFor);
+const sortDays = days => WEEKDAYS.filter(d => days.includes(d));
+
+/* ---------- меню (plans): вибране з днями або замовлення на дату ---------- */
+// Зберігаються у data/state.json через /api/state — Claude читає й оновлює той самий файл.
+let plans = [], activeId = null, cart = new Map(), lastUpdatedAt = null;
+const visiblePlans = () => plans.filter(p => !p.deleted);
+const activePlan = () => plans.find(p => p.id === activeId && !p.deleted) || visiblePlans()[0];
+
+function fromStored(p){
+  const items = (Array.isArray(p.items) ? p.items : []).filter(i => i && +i.qty > 0);
+  return {
+    id: String(p.id), name: String(p.name || 'Меню'), kind: p.kind === 'order' ? 'order' : 'favorite',
+    days: sortDays(Array.isArray(p.days) ? p.days : []), date: p.date || null,
+    items: new Map(items.map(i => [String(i.pid), +i.qty])),
+    names: new Map(items.map(i => [String(i.pid), String(i.name || '')])),
+    gudfood: p.gudfood || null, deleted: !!p.deleted,
+  };
+}
+function toStored(p){
+  return {
+    id: p.id, name: p.name, kind: p.kind,
+    days: p.kind === 'favorite' ? p.days : [], date: p.kind === 'order' ? p.date : null,
+    items: [...p.items].map(([pid, qty]) => ({pid: +pid, qty, name: (BY_ID.get(pid) || {}).raw || p.names.get(pid) || ''})),
+    gudfood: p.gudfood || null,
+    ...(p.deleted ? {deleted: true} : {}),
+  };
+}
+function newPlan(kind, name, extra){
+  return Object.assign({
+    id: (kind === 'order' ? 'ord-' : 'fav-') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name, kind, days: [], date: null, items: new Map(), names: new Map(), gudfood: null, deleted: false,
+  }, extra || {});
+}
+// Порівнюємо з тим, що востаннє записано в GudFood (gudfood.snapshot). Назва замовлення — лише локальна.
+function snap(kind, name, days, date, items){
+  return JSON.stringify({
+    name: kind === 'favorite' ? name : null, days: kind === 'favorite' ? sortDays(days || []) : [],
+    date: kind === 'order' ? (date || null) : null,
+    items: items.map(([a, b]) => [+a, +b]).sort((x, y) => x[0] - y[0]),
+  });
+}
+const localSnap = p => snap(p.kind, p.name, p.days, p.date, [...p.items]);
+const remoteSnap = p => { const s = p.gudfood && p.gudfood.snapshot; return s ? snap(p.kind, s.name, s.days, s.date, s.items || []) : null; };
+function planStatus(p){
+  if (p.kind === 'order' && p.gudfood && p.gudfood.id && p.date && !canOrderFor(p.date)) return 'locked';
+  if (!p.gudfood || !p.gudfood.id) return 'new';
+  return remoteSnap(p) === localSnap(p) ? 'synced' : 'dirty';
+}
+function ensurePlan(){
+  if (!visiblePlans().length) plans.push(newPlan('favorite', 'Моє меню'));
+  if (!plans.some(p => p.id === activeId && !p.deleted)) activeId = visiblePlans()[0].id;
+  cart = activePlan().items;
+}
+function adoptState(s){
+  plans = (Array.isArray(s.plans) ? s.plans : []).map(fromStored);
+  activeId = s.active || null;
+  lastUpdatedAt = s.updatedAt || null;
+  ensurePlan();
+}
+
+/* ---------- збереження на сервер ---------- */
+let saveT = null, pendingSave = false;
+function persist(){
+  pendingSave = true;
+  clearTimeout(saveT);
+  saveT = setTimeout(flush, 250);
+}
+async function flush(){
+  const body = JSON.stringify({version: 1, updatedAt: lastUpdatedAt, active: activeId, plans: plans.map(toStored)});
+  try {
+    const r = await fetch('/api/state', {method: 'PUT', headers: {'content-type': 'application/json'}, body});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    lastUpdatedAt = j.updatedAt; pendingSave = false; setConn('');
+  } catch(e){ setConn('Не вдалося зберегти зміни на локальний сервер (' + e.message + '). Чи запущено node server.mjs?'); }
+}
+function setConn(msg){ const c = $('#conn'); c.textContent = msg; c.hidden = !msg; }
+
+const curIdx = g => { const i = state.sel[g.gid]; return (i != null && g.variants[i]) ? i : 0; };
+const cur = g => g.variants[curIdx(g)];
+const groupQty = g => g.variants.reduce((s, v) => s + (cart.get(v.id) || 0), 0);
+
+/* ================= рендер: фільтри ================= */
+const els = {main: $('#main'), cats: $('#cats'), subs: $('#subs'), garn: $('#garn'), sort: $('#sort'), cnt: $('#cnt'), q: $('#q')};
+
+function renderCats(){
+  const counts = {};
+  GROUPS.forEach(g => counts[g.category] = (counts[g.category] || 0) + 1);
+  const items = [['all', 'Усе меню', '✨', GROUPS.length], ...CATS.map(c => [c, catLabel(c), catIcon(c), counts[c]])];
+  els.cats.innerHTML = items.map(([k, l, i, n]) =>
+    `<button class="cat${state.cat === k && !state.q ? ' on' : ''}" data-cat="${esc(k)}"><span>${i}</span>${esc(l)}<span class="n">${n}</span></button>`).join('');
+}
+
+function renderSubs(){
+  const show = state.cat === MAIN && !state.q;
+  els.subs.hidden = !show; els.garn.hidden = !show;
+  if (!show){ els.subs.innerHTML = ''; return; }
+  const mains = GROUPS.filter(g => g.category === MAIN);
+  const counts = {}; mains.forEach(g => counts[g.sub] = (counts[g.sub] || 0) + 1);
+  els.subs.innerHTML = `<button class="sub${state.sub === 'all' ? ' on' : ''}" data-sub="all">Усі<span class="n">${mains.length}</span></button>` +
+    SUBS.filter(([k]) => counts[k]).map(([k, l, i]) =>
+      `<button class="sub${state.sub === k ? ' on' : ''}" data-sub="${k}">${i} ${esc(l)}<span class="n">${counts[k]}</span></button>`).join('');
+  const present = new Set(); mains.forEach(g => { if (!g.single && g.hasGarn) g.variants.forEach(v => present.add(v.label)); });
+  els.garn.innerHTML = `<option value="">🍚 Будь-який гарнір</option>` +
+    GARN_ORDER.filter(l => present.has(l)).map(l => `<option value="${esc(l)}"${state.garn === l ? ' selected' : ''}>${l === NO_GARN ? 'Без гарніру (окремо)' : esc(l)}</option>`).join('');
+  els.garn.classList.toggle('active', !!state.garn);
+}
+
+/* ================= рендер: картки ================= */
+function stepHTML(id, q, small){
+  return `<span class="step${small ? ' sm' : ''}"><button data-act="dec" data-id="${esc(id)}" aria-label="Менше">−</button><span>${q}</span><button data-act="inc" data-id="${esc(id)}" aria-label="Більше">+</button></span>`;
+}
+function actHTML(v){
+  const q = cart.get(v.id) || 0;
+  return q ? stepHTML(v.id, q) : `<button class="add" data-act="inc" data-id="${esc(v.id)}">+ Додати</button>`;
+}
+function badgeHTML(g){
+  const q = groupQty(g);
+  return q ? `<span class="badge">✓ ${q} у меню</span>` : '';
+}
+function metaHTML(v){
+  return [v.weight, v.kcal != null ? Math.round(v.kcal) + ' ккал' : ''].filter(Boolean).join(' · ');
+}
+function cardHTML(g){
+  const vi = curIdx(g), v = g.variants[vi];
+  const chips = g.variants.length > 1
+    ? `<div class="chips">${g.variants.map((x, i) =>
+        `<button class="chip${i === vi ? ' on' : ''}${cart.has(x.id) ? ' has' : ''}" data-act="var" data-vi="${i}" title="${esc(x.weight)} · ${money(x.price)}">${esc(x.chip)}</button>`).join('')}</div>`
+    : '';
+  return `<article class="card${groupQty(g) ? ' in' : ''}" data-gid="${g.gid}">
+    <div class="ph${v.image ? '' : ' noimg'}" data-act="zoom">${v.image ? `<img loading="lazy" src="${esc(v.image)}" alt="${esc(g.title)}">` : ''}${badgeHTML(g)}</div>
+    <div class="body">
+      <h3 class="title">${esc(g.title)}</h3>
+      <div class="meta">${metaHTML(v)}</div>
+      ${chips}
+      <div class="foot"><span class="price">${money(v.price)}</span><span class="act">${actHTML(v)}</span></div>
+    </div>
+  </article>`;
+}
+function refreshCard(g){
+  const el = els.main.querySelector(`.card[data-gid="${g.gid}"]`);
+  if (!el) return;
+  el.classList.toggle('in', groupQty(g) > 0);
+  const ph = el.querySelector('.ph'); const b = ph.querySelector('.badge'); if (b) b.remove();
+  ph.insertAdjacentHTML('beforeend', badgeHTML(g));
+  el.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('has', cart.has(g.variants[i].id)));
+  el.querySelector('.act').innerHTML = actHTML(cur(g));
+}
+
+function sortGroups(list){
+  const s = state.sort, by = {
+    'name':       (a, b) => a.title.localeCompare(b.title, 'uk'),
+    'price-asc':  (a, b) => cur(a).price - cur(b).price || a.title.localeCompare(b.title, 'uk'),
+    'price-desc': (a, b) => cur(b).price - cur(a).price || a.title.localeCompare(b.title, 'uk'),
+    'kcal-asc':   (a, b) => (cur(a).kcal ?? 1e9) - (cur(b).kcal ?? 1e9),
+    'kcal-desc':  (a, b) => (cur(b).kcal ?? -1) - (cur(a).kcal ?? -1),
+  }[s];
+  return [...list].sort(by);
+}
+const gridHTML = list => `<div class="grid">${sortGroups(list).map(cardHTML).join('')}</div>`;
+
+function visible(){
+  if (state.q){
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    return GROUPS.filter(g => words.every(w => g.hay.includes(w)));
+  }
+  let list = GROUPS;
+  if (state.cat !== 'all') list = list.filter(g => g.category === state.cat);
+  if (state.cat === MAIN){
+    if (state.sub !== 'all') list = list.filter(g => g.sub === state.sub);
+    if (state.garn) list = list.filter(g => !g.single && g.hasGarn && g.variants.some(v => v.label === state.garn));
+  }
+  return list;
+}
+
+function mainSectionHTML(list, withHeader){
+  let h = withHeader ? `<h2 class="sec-h">${catIcon(MAIN)} ${esc(catLabel(MAIN))} <span>${list.length}</span></h2>` : '';
+  for (const [k, l, i] of SUBS){
+    const part = list.filter(g => g.sub === k);
+    if (part.length) h += `<h3 class="sub-h">${i} ${esc(l)} <span>${part.length}</span></h3>` + gridHTML(part);
+  }
+  return `<section class="sec">${h}</section>`;
+}
+
+function renderMain(){
+  const list = visible();
+  els.cnt.textContent = list.length + ' ' + plural(list.length, ['страва', 'страви', 'страв']);
+  let html = '';
+  if (!list.length){
+    html = `<div class="nores"><div class="big">🔍</div><p>Нічого не знайдено${state.q ? ` за запитом «${esc(state.q)}»` : ''}.</p></div>`;
+  } else if (state.q || state.cat === 'all'){
+    if (state.q) html += `<p class="note">Результати пошуку по всьому меню</p>`;
+    for (const c of CATS){
+      const part = list.filter(g => g.category === c);
+      if (!part.length) continue;
+      if (c === MAIN && !state.q) html += mainSectionHTML(part, true);
+      else html += `<section class="sec"><h2 class="sec-h">${catIcon(c)} ${esc(catLabel(c))} <span>${part.length}</span></h2>${gridHTML(part)}</section>`;
+    }
+  } else if (state.cat === MAIN && state.sub === 'all'){
+    if (state.garn) html += `<p class="note">Страви, які можна взяти з гарніром «${esc(state.garn)}» — він уже вибраний на картках.</p>`;
+    html += mainSectionHTML(list, false);
+  } else {
+    if (state.garn) html += `<p class="note">Страви з гарніром «${esc(state.garn)}» — він уже вибраний на картках.</p>`;
+    html += `<section class="sec">${gridHTML(list)}</section>`;
+  }
+  const total = BY_ID.size;
+  const upd = dishesUpdatedAt ? new Date(dishesUpdatedAt).toLocaleString('uk-UA', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : '—';
+  html += `<div class="foot-note"><span>${total} ${plural(total, ['позиція', 'позиції', 'позицій'])} у GudFood → ${GROUPS.length} карток (гарніри об'єднані) · список від ${upd}</span>
+    <span>Щоб підтягнути нові страви, скажи Claude «онови страви»</span></div>`;
+  els.main.innerHTML = html;
+}
+
+/* ================= рендер: панель меню ================= */
+function lineSub(v){
+  const g = v.group;
+  return [g.single || !g.hasGarn ? '' : v.label, v.weight].filter(Boolean).join(' · ');
+}
+function planTotals(p){
+  let sum = 0, n = 0, kcal = 0;
+  for (const [id, q] of p.items){ const v = BY_ID.get(id); n += q; if (v){ sum += v.price * q; kcal += (v.kcal || 0) * q; } }
+  return {sum, n, kcal};
+}
+const planBadge = p => p.kind === 'favorite'
+  ? '⭐ ' + (p.days.length ? p.days.join(' ') : 'без днів')
+  : '🛒 ' + (p.date ? dateLabel(p.date) : 'без дати');
+const STATUS_TITLE = {synced: 'Збережено в GudFood', dirty: 'Є зміни, яких ще немає в GudFood', new: 'Ще не в GudFood', locked: 'Дедлайн минув — не змінити'};
+
+function renderPlans(){
+  $('#ptabs').innerHTML = visiblePlans().map(p => {
+    const t = planTotals(p), st = planStatus(p);
+    return `<button class="ptab${p.id === activeId ? ' on' : ''}" data-act="p-switch" data-plan="${esc(p.id)}" title="${STATUS_TITLE[st]}">
+      <b>${esc(p.name)}</b><small><span class="dot ${st}"></span>${esc(planBadge(p))} · ${money(t.sum)}</small></button>`;
+  }).join('');
+  renderPlanSettings();
+}
+
+function statusHTML(p, st){
+  const ask = 'Скажи Claude: <q>синхронізуй меню</q>.';
+  const warn = [];
+  if (p.kind === 'favorite'){
+    if (!p.days.length) warn.push('Без днів GudFood не замовлятиме це меню автоматично.');
+    const clash = p.days.filter(d => visiblePlans().some(o => o !== p && o.kind === 'favorite' && o.days.includes(d)));
+    if (clash.length) warn.push(`${clash.join(', ')} уже є в іншому вибраному — у ці дні буде два замовлення.`);
+  } else if (st !== 'locked'){
+    if (!p.date) warn.push('Обери дату доставки.');
+    else if (!canOrderFor(p.date)) warn.push('На цю дату вже не можна замовити (дедлайн 07:00 напередодні) — обери іншу.');
+  }
+  if (!p.items.size && st !== 'locked') warn.push('Додай хоча б одну страву.');
+  let main;
+  if (st === 'locked') main = `🔒 Замовлення на ${dateLabel(p.date)} вже не змінити: дедлайн був о 07:00 напередодні.`;
+  else if (st === 'synced') main = p.kind === 'favorite'
+    ? `✓ Збережено в GudFood. Автозамовлення: ${p.days.length ? p.days.join(', ') : 'вимкнено'}.`
+    : `✓ Замовлення оформлене в GudFood${p.gudfood.id ? ' (№' + esc(p.gudfood.id) + ')' : ''}.`;
+  else if (st === 'dirty') main = `● Є зміни, яких ще немає в GudFood. ${ask}`;
+  else main = p.kind === 'favorite' ? `○ Ще не збережено в GudFood. ${ask}` : `○ Ще не оформлене. ${ask}`;
+  const cls = st === 'locked' ? 'locked' : warn.length ? 'warn' : st === 'synced' ? 'synced' : 'dirty';
+  return `<div class="status ${cls}">${main}${warn.map(w => `<div class="hint">⚠ ${w}</div>`).join('')}</div>`;
+}
+
+function renderPlanSettings(){
+  const p = activePlan(), st = planStatus(p);
+  let h = `<div class="pset-h"><b>${esc(p.name)}</b><button class="link" data-act="p-rename" title="Перейменувати">✎</button></div>`;
+  if (p.kind === 'favorite'){
+    h += `<label>Автозамовлення в дні</label><div class="days">${WEEKDAYS.map((d, i) =>
+      `<button class="day${p.days.includes(d) ? ' on' : ''}${i >= 5 ? ' we' : ''}" data-act="p-day" data-day="${d}">${d}</button>`).join('')}</div>`;
+  } else {
+    const opts = orderDates(p.date).map(d => {
+      const ok = canOrderFor(d);
+      return `<option value="${d}"${d === p.date ? ' selected' : ''}${ok || d === p.date ? '' : ' disabled'}>${dateLabel(d)}${ok ? '' : ' — дедлайн минув'}</option>`;
+    }).join('');
+    h += `<label>Дата доставки</label><select class="sel pdate" id="pDate"${st === 'locked' ? ' disabled' : ''}>${p.date ? '' : '<option value="">— обери дату —</option>'}${opts}</select>`;
+    if (p.date && canOrderFor(p.date)) h += `<div class="hint">Оформити або змінити можна до 07:00, ${dateLabel(addDays(p.date, -1))}.</div>`;
+  }
+  h += statusHTML(p, st);
+  h += `<div class="pacts">
+    <button class="link" data-act="p-dup">${p.kind === 'favorite' ? '🛒 Замовити це меню на дату' : '⭐ Зробити з цього вибране'}</button>
+    <button class="link" data-act="p-clear">Очистити</button>
+    <button class="link danger" data-act="p-delete">Видалити</button></div>`;
+  $('#pset').innerHTML = h;
+}
+
+function moveOptions(id){
+  const others = visiblePlans().filter(p => p.id !== activeId && planStatus(p) !== 'locked');
+  if (!others.length) return '';
+  return `<select class="mv" data-id="${esc(id)}" title="Перенести в інше меню"><option value="">↪ Перенести…</option>${others.map(p =>
+    `<option value="${esc(p.id)}">${esc(p.name)} (${esc(planBadge(p))})</option>`).join('')}</select>`;
+}
+
+function renderCart(){
+  renderPlans();
+  const p = activePlan(), list = $('#cartList');
+  const known = [], gone = [];
+  for (const [id, q] of p.items){ const v = BY_ID.get(id); (v ? known : gone).push({id, v, q}); }
+  const t = planTotals(p);
+  if (!p.items.size){
+    list.innerHTML = `<div class="empty"><div class="big">🧺</div>Тут з'являться страви цього меню.<br>Натисніть «Додати» на картці.</div>`;
+  } else {
+    let h = '';
+    for (const c of [...new Set(known.map(x => x.v.group.category))].sort((a, b) => catOrder(a) - catOrder(b))){
+      h += `<div class="cl-cat">${catIcon(c)} ${esc(catLabel(c))}</div>`;
+      for (const {v, q} of known.filter(x => x.v.group.category === c)){
+        h += `<div class="li">
+          <div class="li-img">${v.thumb ? `<img loading="lazy" src="${esc(v.thumb)}" alt="">` : ''}</div>
+          <div><div class="li-n">${esc(v.group.title)}</div><div class="li-s">${esc(lineSub(v))}${q > 1 ? ' · ' + money(v.price) + '/шт' : ''}</div>${moveOptions(v.id)}</div>
+          <div class="li-r"><b>${money(v.price * q)}</b>${stepHTML(v.id, q, true)}</div>
+        </div>`;
+      }
+    }
+    if (gone.length){
+      h += `<div class="cl-cat">⚠ Немає в актуальному меню</div>`;
+      for (const {id, q} of gone){
+        h += `<div class="li gone"><div class="li-img"></div>
+          <div><div class="li-n">${esc(p.names.get(id) || 'pid ' + id)}</div><div class="li-s">GudFood більше не пропонує цю страву</div></div>
+          <div class="li-r"><b>×${q}</b>${stepHTML(id, q, true)}</div></div>`;
+      }
+    }
+    list.innerHTML = h;
+  }
+  $('#cCount').textContent = t.n;
+  $('#cKcal').textContent = nf.format(Math.round(t.kcal)) + ' ккал';
+  $('#cSum').textContent = money(t.sum);
+  $('#cTotalLabel').textContent = 'Разом · ' + p.name;
+  $('#copy').disabled = !t.n; $('#copy').style.opacity = t.n ? 1 : .5;
+}
+
+function bump(){ const el = $('#cSum'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+function editable(p){
+  if (planStatus(p) === 'locked'){ toast('Це замовлення вже не змінити — дедлайн минув'); return false; }
+  return true;
+}
+function change(id, d){
+  const p = activePlan();
+  if (!editable(p)) return;
+  const q = (cart.get(id) || 0) + d;
+  if (q > 0){ cart.set(id, q); const v = BY_ID.get(id); if (v) p.names.set(id, v.raw); }
+  else cart.delete(id);
+  persist(); renderCart();
+  const v = BY_ID.get(id); if (v) refreshCard(v.group);
+  if (d > 0) bump();
+}
+function refreshAllCards(){
+  els.main.querySelectorAll('.card').forEach(el => { const g = GBY.get(el.dataset.gid); if (g) refreshCard(g); });
+}
+function switchPlan(id){
+  activeId = id; ensurePlan(); persist(); renderCart(); refreshAllCards();
+}
+function renderAll(){ renderCats(); renderSubs(); renderMain(); renderCart(); }
+
+/* ================= текст для копіювання ================= */
+function planText(p){
+  const items = [...p.items].map(([id, q]) => ({v: BY_ID.get(id), q})).filter(x => x.v);
+  let sum = 0, n = 0;
+  const head = p.kind === 'favorite'
+    ? `⭐ Вибране «${p.name}» — автозамовлення: ${p.days.length ? p.days.join(', ') : 'немає'}`
+    : `🛒 Замовлення «${p.name}» на ${p.date ? dateLabel(p.date) : '—'}`;
+  const out = [head, ''];
+  for (const c of [...new Set(items.map(x => x.v.group.category))].sort((a, b) => catOrder(a) - catOrder(b))){
+    out.push(catLabel(c) + ':');
+    for (const {v, q} of items.filter(x => x.v.group.category === c)){
+      const g = v.group;
+      const name = (g.single || !g.hasGarn) ? g.title : `${g.title} (${v.label === NO_GARN ? 'без гарніру' : v.label.toLowerCase()})`;
+      out.push(`• ${name}${v.weight ? ', ' + v.weight : ''} — ${q > 1 ? q + ' × ' + money(v.price) + ' = ' : ''}${money(v.price * q)}`);
+      sum += v.price * q; n += q;
+    }
+    out.push('');
+  }
+  out.push(`Разом: ${n} ${plural(n, ['страва', 'страви', 'страв'])} — ${money(sum)}`);
+  return out.join('\n');
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove(); return ok;
+  }
+}
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ================= лайтбокс ================= */
+function openLb(g){
+  const v = cur(g); if (!v.image) return;
+  const lb = $('#lb');
+  lb.innerHTML = `<figure><img src="${esc(v.image)}" alt=""><figcaption><b>${esc(g.title)}</b><span>${esc([g.single ? '' : v.chip, v.weight].filter(Boolean).join(' · '))} · ${money(v.price)}</span></figcaption></figure>`;
+  lb.hidden = false;
+}
+
+/* ================= дії з меню ================= */
+function planAction(act, t){
+  const p = activePlan();
+  if (act === 'p-switch') return switchPlan(t.dataset.plan);
+  if (act === 'p-new-fav'){
+    const name = (prompt('Назва вибраного меню (наприклад, день тижня):', '') || '').trim();
+    if (!name) return;
+    const np = newPlan('favorite', name);
+    plans.push(np); return switchPlan(np.id);
+  }
+  if (act === 'p-new-order' || act === 'p-dup'){
+    const fromFav = act === 'p-dup' && p.kind === 'favorite';
+    const makeOrder = act === 'p-new-order' || fromFav;
+    let np;
+    if (makeOrder){
+      const date = firstOrderDate();
+      np = newPlan('order', fromFav ? `${p.name} → замовлення` : 'Замовлення', {date});
+    } else {
+      const name = (prompt('Назва нового вибраного меню:', p.name) || '').trim();
+      if (!name) return;
+      np = newPlan('favorite', name);
+    }
+    if (act === 'p-dup'){ np.items = new Map(p.items); np.names = new Map(p.names); }
+    plans.push(np);
+    switchPlan(np.id);
+    if (makeOrder) toast(`Нове замовлення на ${dateLabel(np.date)} — за потреби зміни дату`);
+    return;
+  }
+  if (act === 'p-rename'){
+    const name = (prompt('Нова назва:', p.name) || '').trim();
+    if (name && name !== p.name){ p.name = name; persist(); renderCart(); }
+    return;
+  }
+  if (act === 'p-day'){
+    if (!editable(p)) return;
+    const d = t.dataset.day;
+    p.days = p.days.includes(d) ? p.days.filter(x => x !== d) : sortDays([...p.days, d]);
+    persist(); renderCart(); return;
+  }
+  if (act === 'p-clear'){
+    if (!p.items.size || !editable(p) || !confirm(`Прибрати всі страви з «${p.name}»?`)) return;
+    const gs = new Set([...p.items.keys()].map(id => BY_ID.get(id)).filter(Boolean).map(v => v.group));
+    p.items.clear(); persist(); renderCart(); gs.forEach(refreshCard); return;
+  }
+  if (act === 'p-delete'){
+    const st = planStatus(p), inGudfood = p.gudfood && p.gudfood.id;
+    let msg = `Видалити «${p.name}»?`;
+    if (inGudfood && st === 'locked') msg = `Замовлення вже не скасувати (дедлайн минув). Просто прибрати його зі списку?`;
+    else if (inGudfood) msg = p.kind === 'favorite'
+      ? `Видалити вибране «${p.name}»? У GudFood воно зникне (і перестане автозамовлятись), коли скажеш Claude «синхронізуй меню».`
+      : `Скасувати замовлення на ${dateLabel(p.date)}? У GudFood його скасує Claude, коли скажеш «синхронізуй меню».`;
+    if (!confirm(msg)) return;
+    if (inGudfood && st !== 'locked') p.deleted = true; else plans = plans.filter(x => x !== p);
+    const gs = new Set([...p.items.keys()].map(id => BY_ID.get(id)).filter(Boolean).map(v => v.group));
+    ensurePlan(); persist(); renderCart(); gs.forEach(refreshCard); refreshAllCards();
+  }
+}
+
+/* ================= події ================= */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-cat],[data-sub]');
+  if (!t) return;
+  if (t.dataset.cat != null){
+    state.cat = t.dataset.cat; state.sub = 'all'; state.garn = '';
+    if (state.q){ state.q = ''; els.q.value = ''; }
+    renderCats(); renderSubs(); renderMain(); window.scrollTo({top: 0});
+    return;
+  }
+  if (t.dataset.sub != null){ state.sub = t.dataset.sub; renderSubs(); renderMain(); window.scrollTo({top: 0}); return; }
+  const act = t.dataset.act;
+  if (act === 'inc' || act === 'dec') change(t.dataset.id, act === 'inc' ? 1 : -1);
+  else if (act === 'var'){
+    const card = t.closest('.card'), g = GBY.get(card.dataset.gid);
+    state.sel[g.gid] = +t.dataset.vi;
+    card.outerHTML = cardHTML(g);
+  }
+  else if (act === 'zoom'){ const g = GBY.get(t.closest('.card').dataset.gid); if (g) openLb(g); }
+  else if (act && act.startsWith('p-')) planAction(act, t);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'pDate'){
+    const p = activePlan(), d = e.target.value;
+    if (!d || !editable(p)) return;
+    if (!canOrderFor(d)){ toast('На цю дату вже не можна замовити'); renderCart(); return; }
+    p.date = d; persist(); renderCart(); return;
+  }
+  const s = e.target.closest('select.mv'); if (!s || !s.value) return;
+  const from = activePlan(), to = plans.find(p => p.id === s.value), id = s.dataset.id, q = cart.get(id);
+  if (!to || !q || !editable(from)) return;
+  to.items.set(id, (to.items.get(id) || 0) + q); to.names.set(id, from.names.get(id) || '');
+  cart.delete(id);
+  persist(); renderCart();
+  const v = BY_ID.get(id); if (v) refreshCard(v.group);
+  toast(`Перенесено в «${to.name}»`);
+});
+
+let qT;
+els.q.addEventListener('input', () => {
+  clearTimeout(qT);
+  qT = setTimeout(() => { state.q = els.q.value.trim(); renderCats(); renderSubs(); renderMain(); window.scrollTo({top: 0}); }, 120);
+});
+els.sort.addEventListener('change', () => { state.sort = els.sort.value; renderMain(); });
+els.garn.addEventListener('change', () => {
+  state.garn = els.garn.value;
+  if (state.garn) GROUPS.forEach(g => { const i = g.variants.findIndex(v => v.label === state.garn); if (i >= 0) state.sel[g.gid] = i; });
+  renderSubs(); renderMain(); window.scrollTo({top: 0});
+});
+$('#copy').addEventListener('click', async () => { if (activePlan().items.size) toast(await copyText(planText(activePlan())) ? 'Меню скопійовано' : 'Не вдалося скопіювати'); });
+$('#copyAll').addEventListener('click', async () => {
+  const txt = visiblePlans().filter(p => p.items.size).map(planText).join('\n\n———\n\n');
+  if (txt) toast(await copyText(txt) ? 'Усі меню скопійовано' : 'Не вдалося скопіювати');
+});
+$('#lb').addEventListener('click', () => { $('#lb').hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('#lb').hidden = true;
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); els.q.focus(); }
+});
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img && img.tagName === 'IMG' && img.parentElement) img.parentElement.classList.add('noimg');
+}, true);
+
+const sticky = $('#sticky');
+const setStick = () => document.documentElement.style.setProperty('--stick-h', sticky.offsetHeight + 'px');
+if ('ResizeObserver' in window) new ResizeObserver(setStick).observe(sticky); else window.addEventListener('resize', setStick);
+setStick();
+
+/* ================= дані з сервера ================= */
+async function getJson(url){
+  const r = await fetch(url, {cache: 'no-store'});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  return j;
+}
+function loadDishes(d){
+  const list = Array.isArray(d) ? d : d.dishes;
+  dishesUpdatedAt = d.updatedAt || null;
+  ({groups: GROUPS, byId: BY_ID} = build(list));
+  GBY = new Map(GROUPS.map(g => [g.gid, g]));
+  CATS = [...new Set(GROUPS.map(g => g.category))].sort((a, b) => catOrder(a) - catOrder(b));
+  if (state.cat !== 'all' && !CATS.includes(state.cat)) state.cat = 'all';
+  state.sel = {}; state.garn = '';
+}
+
+// Одноразово переносимо меню, які раніше жили лише в пам'яті браузера (старі id з gudfood_dishes.json).
+async function migrateLegacy(){
+  let old;
+  try { if (LS.get('gf-migrated')) return; old = JSON.parse(LS.get('gf-menus') || 'null'); } catch(e){ return; }
+  LS.set('gf-migrated', '1');
+  if (!old || !Array.isArray(old.list)) return;
+  let legacy = {};
+  try { legacy = await getJson('/legacy-ids.json'); } catch(e){ return; }
+  const byName = new Map([...BY_ID.values()].map(v => [norm(v.raw), v]));
+  let added = 0;
+  for (const m of old.list){
+    if (!Array.isArray(m.items) || !m.items.length) continue;
+    if (visiblePlans().some(p => p.name === m.name)) continue; // уже є (наприклад, Вівторок/Четвер з GudFood)
+    const np = newPlan('favorite', String(m.name || 'Меню'));
+    for (const [oldId, q] of m.items){
+      const v = byName.get(norm(legacy[oldId] || ''));
+      if (v && q > 0){ np.items.set(v.id, (np.items.get(v.id) || 0) + q); np.names.set(v.id, v.raw); }
+    }
+    if (np.items.size){ plans.push(np); added++; }
+  }
+  if (added){ persist(); toast(`Перенесено ${added} меню з попередньої версії сторінки`); }
+}
+
+// Claude змінює data/state.json і dishes.json напряму — підхоплюємо зміни без перезавантаження.
+setInterval(async () => {
+  if (pendingSave) return;
+  try {
+    const s = await getJson('/api/state');
+    if (s.updatedAt && s.updatedAt !== lastUpdatedAt && !pendingSave){
+      adoptState(s); renderCart(); refreshAllCards(); setConn('');
+      toast('Меню оновлено (зміни від Claude)');
+    }
+  } catch(e){ setConn('Локальний сервер недоступний. Запусти: node server.mjs'); }
+}, 4000);
+setInterval(async () => {
+  try {
+    const d = await getJson('/api/dishes');
+    if (d.updatedAt && d.updatedAt !== dishesUpdatedAt){ loadDishes(d); renderAll(); toast('Список страв оновлено'); }
+  } catch(e){}
+}, 20000);
+
+(async function boot(){
+  try {
+    const [d, s] = await Promise.all([getJson('/api/dishes'), getJson('/api/state')]);
+    loadDishes(d);
+    adoptState(s);
+    await migrateLegacy();
+    renderAll();
+  } catch(e){
+    els.main.innerHTML = `<div class="boot">Не вдалося завантажити дані: ${esc(e.message)}<br><br>Запусти сервер у папці проєкту: <code>node server.mjs</code> і онови сторінку.</div>`;
+  }
+})();
+})();
+</script>
+</body>
+</html>
